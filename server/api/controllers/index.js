@@ -12,6 +12,10 @@ module.exports = {
   },
 
   fn() {
+    // A short freshness window lets repeat visits skip the HTML round trip
+    // while still picking up new deployments quickly.
+    this.res.set('Cache-Control', 'private, max-age=60');
+
     return {
       basePath: sails.config.custom.baseUrlPath,
     };
