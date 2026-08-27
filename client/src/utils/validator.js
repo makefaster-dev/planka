@@ -4,7 +4,8 @@
  */
 
 import isURL from 'validator/lib/isURL';
-import zxcvbn from 'zxcvbn';
+
+import { getZxcvbn, loadZxcvbn } from '../lib/zxcvbn';
 
 const USERNAME_REGEX = /^[a-zA-Z0-9]+((_|\.)?[a-zA-Z0-9])*$/;
 
@@ -16,7 +17,18 @@ export const isUrl = (string) =>
     max_allowed_length: 2048,
   });
 
-export const isPassword = (string) => zxcvbn(string).score >= 2; // TODO: move to config
+export const isPassword = (string) => {
+  const zxcvbn = getZxcvbn();
+
+  if (!zxcvbn) {
+    // The strength library is still loading (it is fetched lazily); fall back
+    // to a basic check — the server enforces the real strength requirement.
+    loadZxcvbn();
+    return string.length >= 8;
+  }
+
+  return zxcvbn(string).score >= 2; // TODO: move to config
+};
 
 export const isUsername = (string) =>
   string.length >= 3 && string.length <= 32 && USERNAME_REGEX.test(string);
