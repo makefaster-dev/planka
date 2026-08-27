@@ -16,6 +16,7 @@ import { full as toolbarsPreset } from '@gravity-ui/markdown-editor/_/modules/to
 import { ActionName } from '@gravity-ui/markdown-editor/_/bundle/config/action-names';
 /* eslint-enable import/no-unresolved */
 
+import '../../../lib/markdown-editor-i18n';
 import { EditorModes } from '../../../constants/Enums';
 
 import styles from './MarkdownEditor.module.scss';

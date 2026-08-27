@@ -3,36 +3,16 @@
  * Licensed under the Fair Use License: https://github.com/plankanban/planka/blob/master/LICENSE.md
  */
 
-import React, { useMemo } from 'react';
+import React, { Suspense } from 'react';
 import PropTypes from 'prop-types';
-import transform from '@diplodoc/transform';
-import { defaultOptions as defaultSanitizeOptions } from '@diplodoc/transform/lib/sanitize';
-import { colorClassName } from '@gravity-ui/markdown-editor';
 
-import plugins from '../../configs/markdown-plugins';
+const MarkdownContent = React.lazy(() => import('./MarkdownContent'));
 
-const Markdown = React.memo(({ children }) => {
-  const html = useMemo(() => {
-    try {
-      return transform(children, {
-        plugins,
-        breaks: true,
-        linkify: true,
-        linkifyTlds: null,
-        sanitizeOptions: {
-          ...defaultSanitizeOptions,
-          allowedSchemesByTag: { img: ['http', 'https', 'data'] },
-        },
-        defaultClassName: colorClassName,
-      }).result.html;
-    } catch (error) {
-      return error.toString();
-    }
-  }, [children]);
-
-  // eslint-disable-next-line react/no-danger
-  return <div dangerouslySetInnerHTML={{ __html: html }} className="yfm" />;
-});
+const Markdown = React.memo(({ children }) => (
+  <Suspense fallback={<div className="yfm" />}>
+    <MarkdownContent>{children}</MarkdownContent>
+  </Suspense>
+));
 
 Markdown.propTypes = {
   children: PropTypes.string.isRequired,
