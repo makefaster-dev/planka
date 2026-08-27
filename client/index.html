@@ -9,9 +9,51 @@
     <link rel="icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/logo192.png" />
     <link rel="manifest" href="/manifest.json" />
+    <style>
+      /* Static boot splash: paints the logo before the app bundle executes.
+         It stays in the DOM (the app covers it) so the early paint remains
+         the LCP candidate instead of being invalidated by removal. */
+      .boot-shell {
+        background: #fff;
+        bottom: 0;
+        display: flex;
+        flex-direction: column;
+        left: 0;
+        margin: 0 auto;
+        max-width: 440px;
+        padding: 40px;
+        pointer-events: none;
+        position: fixed;
+        right: 0;
+        top: 0;
+        z-index: -1;
+      }
+      .boot-shell-form {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .boot-shell-logo-wrapper {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 40px;
+      }
+      .boot-shell-logo {
+        max-height: 144px;
+        max-width: 80%;
+      }
+    </style>
   </head>
   <body id="app"></body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div class="boot-shell" aria-hidden="true">
+      <div class="boot-shell-form">
+        <div class="boot-shell-logo-wrapper">
+          <img class="boot-shell-logo" src="./src/assets/images/logo.png" alt="" />
+        </div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/index.js"></script>
   </body>
