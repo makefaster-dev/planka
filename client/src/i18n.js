@@ -14,13 +14,10 @@ import {
 } from 'react-datepicker';
 import timeAgoDefaultLocale from 'javascript-time-ago/locale/en';
 import TimeAgo from 'javascript-time-ago';
-import { configure as configureMarkdownEditor } from '@gravity-ui/markdown-editor';
-// eslint-disable-next-line import/no-unresolved
-import { i18n as markdownEditorI18n } from '@gravity-ui/markdown-editor/_/i18n/i18n';
 
 import { embeddedLocales, languages } from './locales';
 
-const FALLBACK_LANGUAGE = 'en-US';
+export const FALLBACK_LANGUAGE = 'en-US';
 
 i18n.dateFns = {
   locales: {},
@@ -59,20 +56,37 @@ i18n.timeAgo = {
   setLanguage() {},
 };
 
+// The markdown editor is loaded lazily, so locale data is collected here and
+// replayed once the editor chunk connects (see lib/markdown-editor-i18n.js).
 i18n.markdownEditor = {
+  locales: {},
+  language: null,
+  handlers: null,
   init() {
-    markdownEditorI18n.setFallbackLang(FALLBACK_LANGUAGE);
     this.addLocale(FALLBACK_LANGUAGE, embeddedLocales[FALLBACK_LANGUAGE].markdownEditor);
   },
   addLocale(language, locale) {
-    Object.entries(locale).forEach(([keyset, data]) => {
-      markdownEditorI18n.registerKeyset(language, keyset, data);
-    });
+    this.locales[language] = locale;
+
+    if (this.handlers) {
+      this.handlers.addLocale(language, locale);
+    }
   },
   setLanguage(language) {
-    configureMarkdownEditor({
-      lang: language,
+    this.language = language;
+
+    if (this.handlers) {
+      this.handlers.setLanguage(language);
+    }
+  },
+  connect(handlers) {
+    this.handlers = handlers;
+
+    Object.entries(this.locales).forEach(([language, locale]) => {
+      handlers.addLocale(language, locale);
     });
+
+    handlers.setLanguage(this.language || i18n.resolvedLanguage);
   },
 };
 

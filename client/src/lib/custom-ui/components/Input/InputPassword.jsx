@@ -3,10 +3,10 @@
  * Licensed under the Fair Use License: https://github.com/plankanban/planka/blob/master/LICENSE.md
  */
 
-import zxcvbn from 'zxcvbn';
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Icon, Input, Progress } from 'semantic-ui-react';
+import { getZxcvbn, loadZxcvbn } from '../../../zxcvbn';
 import { useToggle } from '../../../hooks';
 
 import styles from './InputPassword.module.css';
@@ -16,14 +16,33 @@ const STRENGTH_SCORE_COLORS = ['red', 'orange', 'yellow', 'olive', 'green'];
 const InputPassword = React.forwardRef(
   ({ value, withStrengthBar, minStrengthScore, className, onClear, ...props }, ref) => {
     const [isVisible, toggleVisible] = useToggle();
+    const [zxcvbn, setZxcvbn] = useState(getZxcvbn);
+
+    useEffect(() => {
+      if (withStrengthBar && !zxcvbn) {
+        let isMounted = true;
+
+        loadZxcvbn().then((loadedZxcvbn) => {
+          if (isMounted) {
+            setZxcvbn(() => loadedZxcvbn);
+          }
+        });
+
+        return () => {
+          isMounted = false;
+        };
+      }
+
+      return undefined;
+    }, [withStrengthBar, zxcvbn]);
 
     const strengthScore = useMemo(() => {
       if (!withStrengthBar) {
         return undefined;
       }
 
-      return zxcvbn(value).score;
-    }, [value, withStrengthBar]);
+      return zxcvbn ? zxcvbn(value).score : 0;
+    }, [value, withStrengthBar, zxcvbn]);
 
     const handleToggleClick = useCallback(() => {
       toggleVisible();
